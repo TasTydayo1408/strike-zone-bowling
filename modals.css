@@ -1,0 +1,931 @@
+/* これは"modals.css"です */
+
+#inventoryBtn {
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid #00d2ff;
+}
+
+#inventoryBtn:hover:not(:disabled) {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+#inventory-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 15, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+#inventory-modal.hidden {
+  display: none;
+}
+
+.inv-card {
+  width: 92%;
+  max-width: 520px;
+  background: linear-gradient(155deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+  border: 2px solid #00d2ff;
+  box-shadow: 0 0 32px rgba(0, 210, 255, 0.45);
+  border-radius: 16px;
+  padding: 20px 22px;
+  text-align: center;
+}
+
+.inv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.inv-header h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: #00ffcc;
+}
+
+.inv-capacity {
+  font-size: 11px;
+  font-weight: bold;
+  color: #94a3b8;
+  background: rgba(2, 6, 23, 0.7);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+}
+
+.inv-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.inv-slot {
+  position: relative;
+  height: 86px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1.5px solid #334155;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.inv-slot.empty {
+  cursor: default;
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.inv-slot:not(.empty):hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+
+.inv-slot.equipped {
+  border-color: #00ffcc;
+  background: rgba(2, 132, 199, 0.22);
+  box-shadow: 0 0 14px rgba(0, 255, 204, 0.45);
+}
+
+.inv-slot.gold-slot.equipped {
+  border-color: #ffdd00;
+  background: rgba(255, 221, 0, 0.16);
+  box-shadow: 0 0 16px rgba(255, 221, 0, 0.6);
+}
+
+.inv-slot-num {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 9px;
+  font-weight: bold;
+  color: #64748b;
+}
+
+.inv-ball-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.65), 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.inv-ball-icon.ball-standard {
+  background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7 55%, #082f49);
+}
+
+.inv-ball-icon.ball-gold {
+  background: radial-gradient(circle at 30% 30%, #fef9c3, #facc15 50%, #92400e);
+  box-shadow: inset -4px -4px 8px rgba(120, 53, 15, 0.7), 0 0 14px rgba(255, 221, 0, 0.85);
+}
+
+.inv-slot-name {
+  font-size: 9px;
+  font-weight: bold;
+  color: #e2e8f0;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.inv-equipped-tag {
+  position: absolute;
+  bottom: -6px;
+  font-size: 8px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #00ffcc;
+  color: #06101f;
+}
+
+.inv-slot.gold-slot .inv-equipped-tag {
+  background: #ffdd00;
+}
+
+.inv-detail-box {
+  background: rgba(2, 6, 23, 0.68);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.inv-detail-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffdd00;
+  margin-bottom: 4px;
+}
+
+.inv-detail-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.inv-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+
+.inv-hint {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+/* 左上の常時表示ポーズボタン（リプレイバッジ top:96px と重ならない位置に配置） */
+#pauseToggleBtn {
+  position: fixed;
+  top: 62px;
+  left: 18px;
+  z-index: 30;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
+  border: 1.5px solid #38bdf8;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  transition: all 0.2s ease;
+}
+
+#pauseToggleBtn .pause-icon {
+  font-size: 10px;
+  color: #00ffcc;
+  letter-spacing: 1px;
+}
+
+#pauseToggleBtn:hover:not(:disabled) {
+  background: rgba(2, 132, 199, 0.95);
+  border-color: #00ffcc;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 210, 255, 0.65);
+}
+
+#pauseToggleBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ポーズモーダル */
+#pause-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 15, 0.82);
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.22s ease;
+}
+
+#pause-modal.hidden {
+  display: none !important;
+}
+
+.pause-card {
+  width: 90%;
+  max-width: 360px;
+  background: linear-gradient(155deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+  border: 2px solid #00d2ff;
+  box-shadow: 0 0 32px rgba(0, 210, 255, 0.45);
+  border-radius: 16px;
+  padding: 22px 24px;
+  text-align: center;
+  animation: popUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.pause-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #00ffcc;
+  background: rgba(0, 255, 204, 0.12);
+  border: 1px solid rgba(0, 255, 204, 0.45);
+  padding: 3px 14px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pause-card h3 {
+  margin: 0 0 4px 0;
+  font-size: 21px;
+  letter-spacing: 2.5px;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+}
+
+.pause-sub {
+  margin: 0 0 18px 0;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.pause-actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pause-actions-list button {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  border-radius: 12px;
+}
+
+#resumeGameBtn {
+  background: linear-gradient(90deg, #00d2ff, #00ffcc);
+  color: #06101f;
+  box-shadow: 0 0 16px rgba(0, 255, 204, 0.45);
+}
+
+#resumeGameBtn:hover:not(:disabled) {
+  box-shadow: 0 0 24px rgba(0, 255, 204, 0.8);
+}
+
+#pause-actions-list #resetBtn {
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1.5px solid #38bdf8;
+}
+
+#pause-actions-list #resetBtn:hover:not(:disabled) {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+#pause-actions-list #giveUpBtn {
+  background: #be123c;
+  color: #ffffff;
+  border: 1.5px solid #fb7185;
+}
+
+#pause-actions-list #giveUpBtn:hover:not(:disabled) {
+  background: #e11d48;
+}
+
+#pauseBackHomeBtn {
+  background: #334155;
+  color: #f8fafc;
+  border: 1.5px solid #64748b;
+}
+
+#pauseBackHomeBtn:hover:not(:disabled) {
+  background: #475569;
+  border-color: #ffdd00;
+  color: #ffdd00;
+}
+
+/* ポーズ内の確認ダイアログオーバーレイ */
+#pause-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 10, 25, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+#pause-confirm-overlay.hidden {
+  display: none !important;
+}
+
+.pause-confirm-card {
+  width: 88%;
+  max-width: 360px;
+  background: linear-gradient(155deg, #1e293b, #0f172a);
+  border: 2px solid #ffdd00;
+  box-shadow: 0 0 32px rgba(255, 221, 0, 0.4), 0 12px 36px rgba(0, 0, 0, 0.9);
+  border-radius: 16px;
+  padding: 22px 24px;
+  text-align: center;
+  animation: popUp 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.pause-confirm-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.8px;
+  color: #ffdd00;
+  background: rgba(255, 221, 0, 0.14);
+  border: 1px solid rgba(255, 221, 0, 0.5);
+  padding: 2px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pause-confirm-card h4 {
+  margin: 0 0 8px 0;
+  font-size: 18.5px;
+  color: #ffffff;
+}
+
+.pause-confirm-card p {
+  margin: 0 0 18px 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.pause-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pause-confirm-actions button {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 900;
+  border-radius: 10px;
+}
+
+#pauseConfirmCancelBtn {
+  background: #334155;
+  color: #f8fafc;
+}
+
+#pauseConfirmCancelBtn:hover {
+  background: #475569;
+}
+
+#pauseConfirmOkBtn.confirm-reset {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  color: #ffffff;
+}
+
+#pauseConfirmOkBtn.confirm-home {
+  background: linear-gradient(90deg, #d97706, #f59e0b);
+  color: #090d16;
+}
+
+#guide-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 15, 0.86);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.22s ease;
+}
+
+#guide-modal.hidden {
+  display: none;
+}
+
+.guide-card {
+  width: 94%;
+  max-width: 600px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, rgba(24, 35, 56, 0.98), rgba(11, 17, 32, 0.98));
+  border: 2px solid #38bdf8;
+  border-radius: 18px;
+  padding: 18px 22px 16px;
+  box-shadow: 0 0 38px rgba(56, 189, 248, 0.42), inset 0 0 24px rgba(0, 210, 255, 0.08);
+  text-align: left;
+  animation: popUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.guide-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.guide-top-badge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 2.2px;
+  color: #00ffcc;
+  background: rgba(0, 255, 204, 0.12);
+  border: 1px solid rgba(0, 255, 204, 0.42);
+  padding: 2px 12px;
+  border-radius: 999px;
+  margin-bottom: 5px;
+}
+
+.guide-header h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  color: #ffdd00;
+  text-shadow: 0 0 14px rgba(255, 221, 0, 0.55);
+}
+
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+  background: rgba(2, 6, 23, 0.65);
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+}
+
+.guide-tab {
+  padding: 8px 6px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #94a3b8;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.guide-tab:hover {
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.7);
+  transform: none;
+}
+
+.guide-tab.active {
+  background: linear-gradient(90deg, #0284c7, #00d2ff);
+  color: #04101f;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.55);
+}
+
+.guide-panel {
+  display: none;
+  overflow-y: auto;
+  max-height: 54vh;
+}
+
+.guide-panel.active {
+  display: block;
+}
+
+.guide-step-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.g-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  background: rgba(2, 6, 23, 0.62);
+  border: 1px solid #334155;
+  border-left: 3.5px solid #00d2ff;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.g-step-num {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 900;
+  color: #04101f;
+  background: linear-gradient(90deg, #00d2ff, #00ffcc);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.g-step-body strong {
+  display: block;
+  font-size: 13px;
+  color: #f8fafc;
+  margin-bottom: 3px;
+}
+
+.g-step-body p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.g-warn-note {
+  display: inline-block;
+  margin-top: 3px;
+  color: #fda4af;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.guide-block {
+  background: rgba(2, 6, 23, 0.62);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.guide-block h4 {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: #00ffcc;
+  border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+  padding-bottom: 4px;
+}
+
+.guide-key-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 12px;
+  font-size: 11.5px;
+}
+
+.guide-key-grid > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+#guide-modal kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-family: monospace;
+  font-weight: 900;
+  color: #ffdd00;
+  background: linear-gradient(180deg, #334155, #1e293b);
+  border: 1px solid #64748b;
+  border-bottom-width: 2.5px;
+  border-radius: 5px;
+}
+
+.guide-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+
+.guide-tips-list strong {
+  color: #38bdf8;
+}
+
+.guide-footer {
+  text-align: center;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+#closeGuideBtn {
+  padding: 9px 30px;
+  font-size: 13px;
+  font-weight: 900;
+  background: linear-gradient(90deg, #00d2ff, #00ffcc);
+  color: #04101f;
+}
+
+/* タイトル画面（#home-overlay）の右上に独立配置するランキングボタン */
+#openRankingBtn {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 5;
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffdd00;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(255, 221, 0, 0.65);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  transition: all 0.2s ease;
+}
+
+#openRankingBtn:hover {
+  background: rgba(255, 221, 0, 0.18);
+  border-color: #ffdd00;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 221, 0, 0.55);
+  transform: translateY(-1px);
+}
+
+/* ランキングモーダル */
+#ranking-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 15, 0.86);
+  backdrop-filter: blur(5px);
+}
+
+#ranking-modal.hidden {
+  display: none !important;
+}
+
+.ranking-card {
+  width: 94%;
+  max-width: 560px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, #1e293b, #0f172a);
+  border: 2px solid #ffdd00;
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 0 32px rgba(255, 221, 0, 0.35), 0 0 60px rgba(0, 210, 255, 0.2);
+  text-align: center;
+}
+
+.ranking-header {
+  margin-bottom: 14px;
+}
+
+.ranking-sub {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  color: #00ffcc;
+  margin-bottom: 4px;
+}
+
+.ranking-header h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 2.5px;
+  color: #ffdd00;
+  text-shadow: 0 0 12px rgba(255, 221, 0, 0.55);
+}
+
+.ranking-table-wrap {
+  overflow-y: auto;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-table th {
+  padding: 8px 6px;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  border-bottom: 1px solid #334155;
+}
+
+.ranking-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+  color: #e2e8f0;
+}
+
+.ranking-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ranking-table tbody tr:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.rk-pos {
+  font-weight: 900;
+  font-size: 14px;
+  width: 52px;
+}
+
+.rk-score {
+  font-weight: 900;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.rk-grade {
+  font-weight: bold;
+  font-size: 11px;
+  color: #38bdf8;
+}
+
+.rk-stat {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.rk-date {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+tr.rank-top-1 .rk-score {
+  color: #ffdd00;
+  text-shadow: 0 0 10px rgba(255, 221, 0, 0.65);
+}
+
+tr.rank-top-2 .rk-score {
+  color: #e2e8f0;
+}
+
+tr.rank-top-3 .rk-score {
+  color: #fb923c;
+}
+
+tr.rank-perfect-row {
+  background: rgba(255, 221, 0, 0.08);
+}
+
+.ranking-empty {
+  padding: 28px 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.ranking-empty.hidden {
+  display: none !important;
+}
+
+.ranking-footer {
+  margin-top: 14px;
+}
+
+#closeRankingBtn {
+  padding: 8px 28px;
+  font-size: 13px;
+}
+
+/* リザルト画面のランクイン通知バッジ */
+#result-rankin-badge {
+  margin: -2px auto 10px;
+  padding: 5px 14px;
+  width: fit-content;
+  border-radius: 999px;
+  background: rgba(0, 255, 204, 0.14);
+  border: 1px solid #00ffcc;
+  color: #00ffcc;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(0, 255, 204, 0.65);
+}
+
+#result-rankin-badge.hidden {
+  display: none !important;
+}
+
+/* ポーズ枠（.pause-card）内の右下に配置する軽量化モードトグルスイッチ */
+.pause-card .pause-lite-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(51, 65, 85, 0.7);
+}
+
+.pause-card #liteModeToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #cbd5e1;
+  border: 1.5px solid #475569;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
+}
+
+.pause-card #liteModeToggleBtn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: none;
+}
+
+.pause-card #liteModeToggleBtn.active {
+  background: rgba(6, 78, 59, 0.95);
+  border-color: #10b981;
+  color: #34d399;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+}
+
+.pause-card #liteModeToggleBtn .lite-switch-track {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 17px;
+  background: #334155;
+  border-radius: 999px;
+  border: 1px solid #64748b;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pause-card #liteModeToggleBtn .lite-switch-thumb {
+  position: absolute;
+  top: 1.5px;
+  left: 1.5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.pause-card #liteModeToggleBtn.active .lite-switch-track {
+  background: #10b981;
+  border-color: #6ee7b7;
+}
+
+.pause-card #liteModeToggleBtn.active .lite-switch-thumb {
+  transform: translateX(15px);
+  background: #ffffff;
+}

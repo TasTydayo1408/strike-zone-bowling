@@ -1,0 +1,414 @@
+/* これは"result_all.css"です */
+
+/* ゲーム終了リザルトモーダル */
+#result-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 10, 25, 0.62);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  overflow: hidden;
+  animation: fadeIn 0.4s ease;
+}
+
+#result-modal.hidden {
+  display: none;
+}
+
+.result-card {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+  border: 2px solid #00d2ff;
+  box-shadow: 0 0 35px rgba(0, 210, 255, 0.45);
+  border-radius: 16px;
+  padding: 16px 22px;
+  text-align: center;
+  max-width: 640px;
+  width: 94%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 下スクロール誘導アニメーション（見やすく拡大＆位置調整） */
+#result-scroll-hint {
+  position: sticky;
+  bottom: 8px;
+  margin: 8px auto 0;
+  width: fit-content;
+  padding: 5px 18px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(56, 189, 248, 0.75);
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.15;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75), 0 0 10px rgba(56, 189, 248, 0.25);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  animation: scrollHintBounce 1.2s ease-in-out infinite;
+}
+
+#result-scroll-hint .scroll-arrow {
+  font-style: normal;
+  font-size: 12px;
+  color: #00ffcc;
+}
+
+#result-scroll-hint.hint-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* パーフェクト（300点）達成時の豪華ゴールドカード */
+.result-card.perfect-card {
+  background: radial-gradient(circle at top, rgba(59, 38, 6, 0.96), rgba(20, 12, 2, 0.96) 70%, rgba(9, 13, 22, 0.96));
+  border: 3px solid #ffdd00;
+  box-shadow:
+    0 0 30px rgba(255, 221, 0, 0.85),
+    0 0 70px rgba(255, 136, 0, 0.65),
+    inset 0 0 25px rgba(255, 221, 0, 0.25);
+  animation: goldGlow 1.8s ease-in-out infinite alternate;
+}
+
+.result-card.perfect-card .result-badge {
+  background: linear-gradient(90deg, #ff2a85, #ffdd00, #00ffcc, #ffdd00);
+  background-size: 200% auto;
+  color: #090d16;
+  box-shadow: 0 0 18px rgba(255, 221, 0, 0.9);
+  animation: rainbowShine 2s linear infinite;
+}
+
+.result-card.perfect-card h2 {
+  color: #ffdd00;
+  text-shadow: 0 0 15px rgba(255, 221, 0, 0.85);
+}
+
+/* ランクルーレット演出用スタイル */
+.result-badge {
+  display: inline-block;
+  min-width: 180px;
+  background: linear-gradient(90deg, #ffdd00, #ff8800);
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 15px;
+  padding: 5px 18px;
+  border-radius: 20px;
+  margin-bottom: 6px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.result-badge.rank-spinning {
+  background: linear-gradient(90deg, #334155, #475569);
+  color: #38bdf8;
+  border: 1px solid #00d2ff;
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.6);
+  transform: scale(0.96);
+}
+
+.result-badge.rank-locked {
+  animation: rankPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+  box-shadow: 0 0 20px rgba(255, 221, 0, 0.85);
+}
+
+.result-card h2 {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+  color: #38bdf8;
+  letter-spacing: 2px;
+}
+
+.final-score-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.final-score-box span {
+  display: block;
+  font-size: 10px;
+  color: #94a3b8;
+  letter-spacing: 1.5px;
+}
+
+.final-score-box strong {
+  font-size: 40px;
+  color: #ffdd00;
+  text-shadow: 0 0 15px rgba(255, 221, 0, 0.6);
+}
+
+.stats-grid {
+  display: flex;
+  justify-content: space-around;
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.stats-grid strong {
+  color: #00d2ff;
+  font-size: 14px;
+}
+
+/* リザルト追加セクション（スコア表・投球統計・ピン残り統計・グラフ） */
+.res-section {
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.res-sec-title {
+  font-size: 10px;
+  font-weight: bold;
+  color: #38bdf8;
+  letter-spacing: 1.2px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  padding-bottom: 3px;
+}
+
+.res-scoreboard-wrap {
+  overflow-x: auto;
+}
+
+.res-mini-board {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 10px;
+}
+
+.res-mini-board th {
+  background: #1e293b;
+  color: #38bdf8;
+  padding: 2px;
+  border: 1px solid #334155;
+}
+
+.res-mini-board td {
+  border: 1px solid #334155;
+  padding: 2px;
+  color: #f8fafc;
+}
+
+.res-mini-board .max-col {
+  display: none;
+}
+
+.res-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .res-grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.res-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 11px;
+}
+
+.res-detail-grid div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(30, 41, 59, 0.6);
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+
+.res-detail-grid span {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.res-detail-grid strong {
+  color: #00ffcc;
+  font-size: 12px;
+}
+
+/* ピン残り統計ピラミッド */
+.leave-pyramid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+
+.leave-row {
+  display: flex;
+  gap: 6px;
+}
+
+.leave-pin-item {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #334155;
+  line-height: 1.05;
+}
+
+.leave-pin-item .lp-num {
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.leave-pin-item .lp-cnt {
+  font-size: 8px;
+}
+
+.leave-pin-item.leave-zero {
+  background: #0f172a;
+  color: #64748b;
+}
+
+.leave-pin-item.leave-mid {
+  background: rgba(0, 210, 255, 0.2);
+  border-color: #00d2ff;
+  color: #e0f2fe;
+}
+
+.leave-pin-item.leave-hot {
+  background: rgba(255, 42, 85, 0.28);
+  border-color: #ff2a55;
+  color: #ffdd00;
+  box-shadow: 0 0 8px rgba(255, 42, 85, 0.5);
+}
+
+.leave-summary {
+  text-align: center;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.leave-summary strong {
+  color: #ffdd00;
+}
+
+#result-frame-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  opacity: 0.92;
+  z-index: 1;
+  pointer-events: none;
+  animation: confettiFall linear infinite;
+}
+
+#playAgainBtn {
+  font-size: 15px;
+  padding: 10px 28px;
+  margin-top: 4px;
+  background: linear-gradient(90deg, #00d2ff, #38bdf8);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popUp {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes rankPop {
+  0% { transform: scale(0.75); }
+  65% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes scrollHintBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+@keyframes goldGlow {
+  from {
+    box-shadow: 0 0 25px rgba(255, 221, 0, 0.75), 0 0 55px rgba(255, 136, 0, 0.5);
+  }
+  to {
+    box-shadow: 0 0 45px rgba(255, 221, 0, 1), 0 0 95px rgba(255, 42, 133, 0.75);
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0.75;
+  }
+}
+
+#playAgainBtn.countdown-charging {
+  position: relative;
+  overflow: hidden;
+  opacity: 0.92;
+  cursor: not-allowed;
+  background-color: #0f172a;
+  background-image:
+    linear-gradient(90deg, #00ffcc, #ffdd00),
+    linear-gradient(90deg, #0284c7, #00d2ff);
+  background-repeat: no-repeat;
+  background-position: left bottom, left top;
+  background-size: var(--playagain-progress, 0%) 3px, var(--playagain-progress, 0%) 100%;
+  border: 1px solid #38bdf8;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  min-width: 215px;
+  font-variant-numeric: tabular-nums;
+}
+
+#playAgainBtn.countdown-ready {
+  background: linear-gradient(90deg, #00d2ff, #00ffcc);
+  color: #06101f;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 18px rgba(0, 255, 204, 0.75);
+  min-width: 215px;
+  animation: playAgainReadyPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.35);
+}
+
+@keyframes playAgainReadyPop {
+  0% { transform: scale(0.92); }
+  65% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}

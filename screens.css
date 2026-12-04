@@ -1,0 +1,603 @@
+/* これは"screens.css"です */
+
+#home-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  /* ぼかしを薄く（4px）して斜めピンのシルエットをくっきり見せる */
+  background:
+    radial-gradient(circle at 30% 58%, rgba(56, 189, 248, 0.05) 0%, rgba(4, 7, 15, 0.25) 55%, rgba(3, 6, 14, 0.78) 100%),
+    linear-gradient(105deg, rgba(4, 7, 15, 0.12) 0%, rgba(5, 9, 19, 0.42) 50%, rgba(4, 7, 15, 0.85) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.45s ease;
+}
+
+
+/* 画面全体のシネマティックな四隅ビネット枠 */
+#home-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#home-overlay.hidden {
+  display: none;
+}
+
+/* 右上のタイトルと重ならないようランキングボタンを左上に配置（アニメーション付き） */
+#home-overlay #openRankingBtn {
+  top: 26px;
+  left: 28px;
+  right: auto;
+  opacity: 0;
+}
+
+#home-overlay:not(.hidden) #openRankingBtn {
+  animation:
+    homeFadeDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
+    rankingBtnPulse 2.4s ease-in-out 0.8s infinite alternate;
+}
+
+@keyframes rankingBtnPulse {
+  0% {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 8px rgba(255, 221, 0, 0.25);
+  }
+  100% {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 221, 0, 0.65);
+  }
+}
+
+/* 右上配置のメインコンテナ（タイトルサイズは従来通り維持） */
+.home-container {
+  position: absolute;
+  top: 30px;
+  right: 38px;
+  z-index: 1;
+  width: 92%;
+  max-width: 500px;
+  text-align: right;
+  padding: 8px 4px;
+}
+
+/* 1. サブバッジ */
+.home-sub-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 2.8px;
+  color: #00ffcc;
+  background: rgba(0, 255, 204, 0.12);
+  border: 1px solid rgba(0, 255, 204, 0.45);
+  padding: 4px 16px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  opacity: 0;
+}
+
+#home-overlay:not(.hidden) .home-sub-badge {
+  animation: homeFadeDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+/* 2. タイトルロゴ（大きさは変更せず維持） */
+.home-title {
+  margin: 0 0 8px 0;
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 4px;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(0, 210, 255, 0.9), 0 0 44px rgba(2, 132, 199, 0.65);
+  opacity: 0;
+}
+
+#home-overlay:not(.hidden) .home-title {
+  animation:
+    titleHeroReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards,
+    titleNeonPulse 2.6s ease-in-out 1.0s infinite alternate;
+}
+
+.home-title span {
+  display: block;
+  margin-top: 4px;
+  font-size: 28px;
+  letter-spacing: 8px;
+  color: #ffdd00;
+  text-shadow: 0 0 18px rgba(255, 221, 0, 0.85);
+}
+
+.home-tagline {
+  margin: 0 0 20px 0;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  letter-spacing: 1.5px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+}
+
+#home-overlay:not(.hidden) .home-tagline {
+  animation: homeFadeUp 0.55s ease 0.55s forwards;
+}
+
+/* 3. ベストスコア記録ボックス（右寄せ配置） */
+.home-records-box {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 11px 10px;
+  margin: 0 0 18px auto;
+  max-width: 430px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+
+#home-overlay:not(.hidden) .home-records-box {
+  animation: homeFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+}
+
+.record-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.record-label {
+  font-size: 9.5px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #94a3b8;
+}
+
+.record-val {
+  font-size: 22px;
+  font-weight: 900;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+
+#home-best-score {
+  color: #ffdd00;
+  text-shadow: 0 0 12px rgba(255, 221, 0, 0.45);
+}
+
+/* 4. スタートボタン＆操作ガイド・記録リセットボタン（右寄せ） */
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  opacity: 0;
+}
+
+#home-overlay:not(.hidden) .home-actions {
+  animation: homeFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.0s forwards;
+}
+
+#startGameBtn {
+  width: 100%;
+  max-width: 290px;
+  padding: 14px 24px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #06101f;
+  background: linear-gradient(90deg, #00d2ff, #00ffcc);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 0 22px rgba(0, 255, 204, 0.55);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+#startGameBtn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 30px rgba(0, 255, 204, 0.85);
+}
+
+.home-sub-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#howToPlayBtn {
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid #475569;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#howToPlayBtn:hover {
+  background: #334155;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+/* 記録リセットボタン */
+#resetRecordBtn {
+  padding: 9px 16px;
+  font-size: 11.5px;
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  color: #fda4af;
+  background: rgba(76, 5, 25, 0.65);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#resetRecordBtn:hover:not(:disabled) {
+  background: rgba(159, 18, 57, 0.85);
+  border-color: #fb7185;
+  color: #ffffff;
+}
+
+#resetRecordBtn.confirming {
+  background: #e11d48;
+  border-color: #ffdd00;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(225, 29, 72, 0.75);
+}
+
+.home-key-hint {
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #94a3b8;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+}
+
+#home-overlay:not(.hidden) .home-key-hint {
+  animation: homeFadeUp 0.5s ease 1.2s forwards;
+}
+
+/* タイトル＆UI用キーフレーム */
+@keyframes titleHeroReveal {
+  0% {
+    opacity: 0;
+    transform: translateX(18px) scale(1.08);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes titleNeonPulse {
+  0% {
+    text-shadow: 0 0 18px rgba(0, 210, 255, 0.85), 0 0 36px rgba(2, 132, 199, 0.55);
+  }
+  100% {
+    text-shadow: 0 0 28px rgba(0, 255, 204, 1), 0 0 56px rgba(0, 210, 255, 0.85);
+  }
+}
+
+@keyframes homeFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes homeFadeDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* リザルト画面のボタン横並び調整 */
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+#backHomeBtn {
+  font-size: 14px;
+  padding: 10px 22px;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+}
+
+#backHomeBtn:hover:not(:disabled) {
+  background: #475569;
+  border-color: #38bdf8;
+}
+
+#startup-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 20% 85%, #0b1120 0%, #04070f 55%, #000000 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 34px 40px;
+  opacity: 1;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+#startup-loader-overlay.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.startup-loader-unit {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* 黒背景に映える白色の回転ボウリングボール */
+.startup-bowling-ball {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f1f5f9 48%, #94a3b8 85%, #475569 100%);
+  box-shadow:
+    0 0 22px rgba(255, 255, 255, 0.32),
+    0 8px 20px rgba(0, 0, 0, 0.85),
+    inset -6px -8px 14px rgba(15, 23, 42, 0.55),
+    inset 4px 4px 10px rgba(255, 255, 255, 0.95);
+  animation: startupBallSpin 1.05s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ボール表面のツヤハイライト */
+.startup-bowling-ball::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 11px;
+  width: 15px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  transform: rotate(-32deg);
+}
+
+/* 3つのフィンガーホール（画像の位置に合わせた右上寄り三角形配置） */
+.startup-ball-hole {
+  position: absolute;
+  border-radius: 50%;
+  background: #090d16;
+  box-shadow: inset 0 1.2px 2px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(148, 163, 184, 0.7);
+}
+
+.startup-ball-hole.h1 {
+  width: 5.5px;
+  height: 5.5px;
+  top: 7.5px;
+  left: 28px;
+}
+
+.startup-ball-hole.h2 {
+  width: 5.5px;
+  height: 5.5px;
+  top: 14px;
+  left: 21px;
+}
+
+.startup-ball-hole.h3 {
+  width: 6px;
+  height: 6px;
+  top: 16.5px;
+  left: 30.5px;
+}
+
+/* ローディングテキスト＆パーセント */
+.startup-loader-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.startup-loader-title {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 2.2px;
+  color: #f8fafc;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+  font-variant-numeric: tabular-nums;
+}
+
+.startup-loader-title span {
+  margin-left: 8px;
+  color: #38bdf8;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+.startup-loader-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #94a3b8;
+}
+
+@keyframes startupBallSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+#screen-transition-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #04070f;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+#screen-transition-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* リスタート用：中央プログレスバー */
+.loading-box {
+  width: 280px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#screen-transition-overlay.show-loader .loading-box {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.loading-title {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  margin-bottom: 10px;
+}
+
+.loading-bar-track {
+  width: 100%;
+  height: 8px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+#loading-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #00ffcc, #ffdd00);
+  box-shadow: 0 0 10px rgba(0, 255, 204, 0.8);
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
+.loading-percent {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ホーム→プレイ画面専用：左下スピナー＆ステータスローディング */
+.corner-loading-box {
+  position: fixed;
+  left: 34px;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+#screen-transition-overlay.show-corner-loader .corner-loading-box {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.corner-spinner {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(56, 189, 248, 0.2);
+  border-top-color: #00ffcc;
+  border-right-color: #38bdf8;
+  box-shadow: 0 0 14px rgba(0, 255, 204, 0.5);
+  animation: cornerSpin 0.85s linear infinite;
+}
+
+.corner-spinner::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-bottom-color: #ffdd00;
+  animation: cornerSpinReverse 1.2s linear infinite;
+}
+
+.corner-loading-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 2px;
+}
+
+.corner-loading-main {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  color: #f8fafc;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+.corner-loading-main span {
+  color: #00ffcc;
+  margin-left: 6px;
+}
+
+.corner-loading-sub {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: #94a3b8;
+}
+
+@keyframes cornerSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cornerSpinReverse {
+  to { transform: rotate(-360deg); }
+}

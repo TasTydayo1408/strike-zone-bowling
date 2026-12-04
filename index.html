@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STRIKE ZONE - 3D Bowling Game</title>
+  <link rel="stylesheet" href="base_hud.css">
+  <link rel="stylesheet" href="modals.css">
+  <link rel="stylesheet" href="result_all.css">
+  <link rel="stylesheet" href="screens.css">
+</head>
+<body>
+  <!-- エラー自動検知＆古いブラウザ互換ポリフィル -->
+  <script>
+    if (!Array.prototype.at) {
+      Array.prototype.at = function(n) {
+        n = Math.trunc(n) || 0;
+        if (n < 0) n += this.length;
+        if (n < 0 || n >= this.length) return undefined;
+        return this[n];
+      };
+    }
+
+    window.__scriptErrors = [];
+    function recordScriptError(msg, url, line, col, errObj) {
+      var file = url ? String(url).split('/').pop().split('?')[0] : '';
+      var lineStr = (line && line > 0) ? (line + '行目') : '';
+      var colStr = (col && col > 0) ? (' (' + col + '文字目)') : '';
+      var detailMsg = msg || (errObj && errObj.message) || 'SyntaxError / 読込エラー';
+
+      // stack情報からファイル名と行番号を抽出（file:// 環境でも取得できる場合がある）
+      if ((!file || !lineStr) && errObj && errObj.stack) {
+        var m = String(errObj.stack).match(/([a-zA-Z0-9_\-]+\.js):(\d+):(\d+)/);
+        if (m) {
+          if (!file) file = m[1];
+          if (!lineStr) lineStr = m[2] + '行目';
+          if (!colStr) colStr = ' (' + m[3] + '文字目)';
+        }
+      }
+
+      var loc = (file || '不明なファイル') + (lineStr ? ' : ' + lineStr + colStr : ' : 行番号非公開(F12のConsoleタブで確認可能)');
+      var entry = '[' + loc + '] ' + detailMsg;
+      if (errObj && errObj.stack) {
+        entry += '\n  └ Stack: ' + String(errObj.stack).split('\n').slice(0, 2).join(' / ').trim();
+      }
+      if (window.__scriptErrors.indexOf(entry) === -1) {
+        window.__scriptErrors.push(entry);
+      }
+    }
+
+    window.onerror = function(msg, url, line, col, errObj) {
+      recordScriptError(msg, url, line, col, errObj);
+      return false;
+    };
+
+    window.addEventListener('error', function(e) {
+      if (e.target && e.target.tagName === 'SCRIPT') {
+        var src = e.target.getAttribute('src') || 'unknown.js';
+        recordScriptError('スクリプトファイルの読み込み自体に失敗しました（ファイル名や配置場所を確認してください）', src, 0, 0, null);
+      } else {
+        recordScriptError(e.message, e.filename, e.lineno, e.colno, e.error);
+      }
+    }, true);
+
+    window.addEventListener('unhandledrejection', function(e) {
+      var reason = e.reason || {};
+      recordScriptError(reason.message || String(reason), '', 0, 0, reason);
+    });
+
+    window.addEventListener('load', function() {
+      var checks = [
+        ['three.min.js', typeof THREE],
+        ['core.js', typeof ball],
+        ['physics_all.js', typeof updatePhysics],
+        ['replay.js', typeof startReplayPlayback],
+        ['aim_all.js', typeof advanceAimStep],
+        ['render_all.js', typeof drawScene],
+        ['ui_hud.js', typeof initControls],
+        ['screens.js', typeof openHomeScreen]
+      ];
+      var broken = checks.filter(function(c) { return c[1] === 'undefined'; }).map(function(c) { return c[0]; });
+      if (broken.length > 0 || window.__scriptErrors.length > 0) {
+        var box = document.createElement('div');
+        box.style.cssText = 'position:fixed;top:10px;left:10px;right:10px;z-index:99999;background:#7f1d1d;color:#fff;padding:12px 16px;border:2px solid #ffdd00;border-radius:8px;font-size:13px;font-family:monospace;white-space:pre-wrap;line-height:1.5;';
+        var text = '読み込み失敗ファイル: ' + (broken.length > 0 ? broken.join(', ') : 'なし');
+        if (window.__scriptErrors.length > 0) {
+          text += '\nエラー詳細:\n' + window.__scriptErrors.join('\n');
+        }
+        box.textContent = text;
+        document.body.appendChild(box);
+      }
+    });
+  </script>
+
+  <!-- 起動時ローディングオーバーレイ -->
+  <div id="startup-loader-overlay">
+    <div class="startup-loader-unit">
+      <div class="startup-bowling-ball">
+        <span class="startup-ball-hole h1"></span>
+        <span class="startup-ball-hole h2"></span>
+        <span class="startup-ball-hole h3"></span>
+      </div>
+      <div class="startup-loader-info">
+        <div class="startup-loader-title">NOW LOADING...<span id="startup-loader-pct">0%</span></div>
+        <div class="startup-loader-sub" id="startup-loader-sub">PREPARING 60FT LANE...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scoreboard-container">
+    <table id="scoreboard">
+      <thead><tr id="frame-headers"></tr></thead>
+      <tbody>
+        <tr id="frame-rolls"></tr>
+        <tr id="frame-totals"></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 右上の常時表示リプレイ予約ボタン -->
+  <button id="replayToggleBtn" title="次の投球後（または等速リプレイ中）のリプレイを予約">
+    <span class="rt-dot"></span> REPLAY [R]
+  </button>
+
+  <div id="message"></div>
+
+  <!-- リプレイオーバーレイUI -->
+  <div id="replay-overlay" class="hidden">
+    <div class="replay-badge" id="replay-badge">
+      <span class="rec-dot"></span> <span id="replay-mode-label">REPLAY</span> <small id="replay-speed-label">1.0x</small>
+    </div>
+    <button id="skipReplayBtn">SKIP [SPACE] ▶▶</button>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 5ステップ投球HUD -->
+  <div id="aim-hud" class="hidden">
+    <div class="aim-steps">
+      <span class="aim-step-pill active" id="aim-pill-0">1.位置</span>
+      <span class="aim-step-pill" id="aim-pill-1">2.角度</span>
+      <span class="aim-step-pill" id="aim-pill-2">3.回転角</span>
+      <span class="aim-step-pill" id="aim-pill-3">4.強さ</span>
+      <span class="aim-step-pill" id="aim-pill-4">5.回転速</span>
+    </div>
+    <div class="aim-title" id="aim-title">① 立ち位置 (+0.000m)</div>
+    <div class="aim-sub" id="aim-sub">← → / A D で立ち位置調整（Ctrl:高速 / Shift:超精密）
+SPACE / ENTER で決定</div>
+
+    <div id="spin-dial-wrap" class="hidden">
+      <div class="spin-semi-arc">
+        <div id="spin-needle"></div>
+      </div>
+      <div class="spin-labels"><span>◀ 左フック</span><span>ストレート</span><span>右フック ▶</span></div>
+    </div>
+
+    <div id="timing-gauge-wrap" class="hidden">
+      <div class="gauge-col" id="gauge-col-power">
+        <div class="gauge-col-label">POWER</div>
+        <div class="timing-bar-bg">
+          <div class="timing-zone-good"></div>
+          <div class="timing-zone-perfect"></div>
+          <div class="timing-fill" id="power-fill"></div>
+          <div class="timing-cursor" id="power-cursor"></div>
+        </div>
+        <div class="gauge-val-text" id="power-val-text">0%</div>
+      </div>
+
+      <div class="gauge-col spin-col" id="gauge-col-spin">
+        <div class="gauge-col-label">SPIN</div>
+        <div class="timing-bar-bg">
+          <div class="timing-zone-good"></div>
+          <div class="timing-zone-perfect"></div>
+          <div class="timing-fill" id="spin-fill"></div>
+          <div class="timing-cursor" id="spin-cursor"></div>
+        </div>
+        <div class="gauge-val-text" id="spin-val-text">--%</div>
+      </div>
+
+      <div class="timing-scale-labels">
+        <span class="label-max">★ MAX</span>
+        <span>GOOD</span>
+        <span>MIN</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="inventoryBtn">BALL BAG [I]</button>
+  </div>
+
+  <!-- ボールインベントリモーダル -->
+  <div id="inventory-modal" class="hidden">
+    <div class="inv-card">
+      <div class="inv-header">
+        <h3>BALL INVENTORY</h3>
+        <span class="inv-capacity" id="inv-capacity">1 / 5</span>
+      </div>
+      <div class="inv-slots-grid" id="inv-slots-grid"></div>
+      <div class="inv-detail-box">
+        <div class="inv-detail-title" id="inv-detail-title">装備中: STANDARD BLUE</div>
+        <div class="inv-detail-desc" id="inv-detail-desc">標準的なハウスボール。</div>
+      </div>
+      <div class="inv-footer">
+        <span class="inv-hint">クリックまたは数字キー(1〜5)で装備変更</span>
+        <button id="closeInventoryBtn">閉じる [I]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ホーム画面オーバーレイ -->
+  <div id="home-overlay">
+    <div class="home-container">
+      <div class="home-sub-badge">PRO 60FT LANE SIMULATION</div>
+      <h1 class="home-title">STRIKE ZONE<span>3D BOWLING</span></h1>
+      <p class="home-tagline">本格ハウスショット＆5ステップ投球システム</p>
+
+      <div class="home-records-box">
+        <div class="record-item">
+          <span class="record-label">HIGH SCORE</span>
+          <strong class="record-val" id="home-best-score">0</strong>
+        </div>
+        <div class="record-item">
+          <span class="record-label">MAX STRIKES</span>
+          <strong class="record-val" id="home-max-strikes">0</strong>
+        </div>
+        <div class="record-item">
+          <span class="record-label">GAMES PLAYED</span>
+          <strong class="record-val" id="home-games-played">0</strong>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button id="startGameBtn">PLAY GAME</button>
+        <div class="home-sub-actions">
+          <button id="howToPlayBtn">操作ガイド / HOW TO PLAY</button>
+          <button id="resetRecordBtn">記録をリセット</button>
+        </div>
+      </div>
+      <div class="home-key-hint">PRESS [SPACE] OR [ENTER] TO START</div>
+    </div>
+  </div>
+
+  <!-- 操作ガイドモーダル -->
+  <div id="guide-modal" class="hidden"></div>
+
+  <!-- ギブアップ専用確認モーダル -->
+  <div id="giveup-modal" class="hidden">
+    <div class="giveup-card">
+      <div class="giveup-badge">CONFIRM</div>
+      <h3>本当にギブアップしますか？</h3>
+      <p>現在のフレームでゲームを終了し、<br>ここまでの成績でリザルト画面へ移動します。</p>
+      <div class="giveup-actions">
+        <button id="cancelGiveUpBtn">ゲームを続ける [ESC]</button>
+        <button id="confirmGiveUpBtn">本当にギブアップする (3) [ENTER]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- リザルトモーダル -->
+  <div id="result-modal" class="hidden">
+    <div class="result-card">
+      <div class="result-badge" id="result-rank">RANK C</div>
+      <h2>GAME FINISH</h2>
+      <div class="final-score-box">
+        <span>TOTAL SCORE</span>
+        <strong id="final-score">0</strong>
+      </div>
+      <div class="stats-grid">
+        <div>STRIKES: <strong id="stat-strikes">0</strong></div>
+        <div>SPARES: <strong id="stat-spares">0</strong></div>
+        <div>SPLITS: <strong id="stat-splits">0</strong></div>
+      </div>
+      <div class="result-actions">
+        <button id="playAgainBtn">もう一度プレイ</button>
+        <button id="backHomeBtn">ホームへ戻る [BS]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 画面遷移ローディングオーバーレイ -->
+  <div id="screen-transition-overlay">
+    <div class="loading-box">
+      <div class="loading-title">LOADING LANE...</div>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill"></div>
+      </div>
+      <div class="loading-percent" id="loading-percent">0%</div>
+    </div>
+
+    <div class="corner-loading-box">
+      <div class="corner-spinner"></div>
+      <div class="corner-loading-text">
+        <div class="corner-loading-main">NOW LOADING...<span id="corner-loading-percent">0%</span></div>
+        <div class="corner-loading-sub" id="corner-loading-sub">INITIALIZING LANE...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 古いブラウザ・他デバイスでの .at() 未対応エラーを防ぐポリフィル -->
+  <script>
+    if (!Array.prototype.at) {
+      Array.prototype.at = function(n) {
+        n = Math.trunc(n) || 0;
+        if (n < 0) n += this.length;
+        if (n < 0 || n >= this.length) return undefined;
+        return this[n];
+      };
+    }
+  </script>
+
+  <!-- Three.js (WebGL 3Dエンジン) の読み込み -->
+  <script src="three.min.js"></script>
+
+  <!-- 依存関係順に全スクリプトを読み込み -->
+  <script src="core.js"></script>
+  <script src="physics_all.js"></script>
+  <script src="replay.js"></script>
+  <script src="aim_all.js"></script>
+  <script src="monitor_all.js"></script>
+  <script src="render_all.js"></script>
+  <script src="ui_hud.js"></script>
+  <script src="result_all.js"></script>
+  <script src="screens.js"></script>
+  <script>
+    // 全スクリプト読み込み完了後に確実に初期化・ホーム画面起動
+    window.addEventListener('load', function() {
+      if (typeof isTransitioning !== 'undefined') isTransitioning = false;
+      if (typeof buildScoreboardUI === 'function') buildScoreboardUI();
+      if (typeof initControls === 'function') initControls();
+      if (typeof initInventoryControls === 'function') initInventoryControls();
+      if (typeof initHomeControls === 'function') initHomeControls();
+      if (typeof fullReset === 'function') fullReset();
+      if (typeof openHomeScreen === 'function') openHomeScreen();
+    });
+  </script>
+</body>
+</html>
