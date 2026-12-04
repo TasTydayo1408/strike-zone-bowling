@@ -1,7 +1,7 @@
 // これは"auth_cloud.js"です（Supabase アカウント登録・ログイン＆クラウドセーブ連携）
 
 // ★ここをSupabaseの Project Settings -> API で取得した値に書き換えてください
-const SUPABASE_URL = "https://hxbtjfjvhrhwzvehtadv.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://hxbtjfjvhrhwzvehtadv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rCJJGiHHevnxtHM2MWZyAA_3P8uMz9t";
 
 var supabaseClient = null;
