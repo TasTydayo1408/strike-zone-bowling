@@ -147,7 +147,7 @@ function injectCloudAuthUI() {
   btn.type = 'button';
   Object.assign(btn.style, {
     position: 'absolute',
-    top: '72px',
+    top: '26px',
     left: '28px',
     zIndex: '5',
     display: 'flex',
