@@ -29,9 +29,10 @@
   display: none;
 }
 
-/* 右上のタイトルと重ならないようランキングボタンを左上に配置（アニメーション付き） */
+/* タイトルやアカウントボタンと重ならないようランキングボタンを左下に配置（アニメーション付き） */
 #home-overlay #openRankingBtn {
-  top: 26px;
+  top: auto;
+  bottom: 28px;
   left: 28px;
   right: auto;
   opacity: 0;
