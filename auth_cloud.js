@@ -1,14 +1,17 @@
 // これは"auth_cloud.js"です（Supabase アカウント登録・ログイン＆クラウドセーブ連携）
 
-// ★ここをSupabaseの Project Settings -> API で取得した値に書き換えてください
-const SUPABASE_URL = "https://hxbtjfjvhrhwzvehtadv.supabase.co";
+// ★Supabaseの Project Settings -> API にある Project URL と anon public キーを設定してください
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rCJJGiHHevnxtHM2MWZyAA_3P8uMz9t";
 
 var supabaseClient = null;
 var currentCloudUser = null;
 
 function initSupabaseCloud() {
-  if (typeof window.supabase === 'undefined') return;
+  if (typeof window.supabase === 'undefined') {
+    console.error('Supabase SDKが読み込まれていません。index.htmlを確認してください。');
+    return;
+  }
   if (!SUPABASE_URL || SUPABASE_URL === 'YOUR_SUPABASE_URL') {
     console.warn('Supabase設定が未入力です。');
     return;
@@ -17,7 +20,11 @@ function initSupabaseCloud() {
   try {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    supabaseClient.auth.getSession().then(({ data }) => {
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error('セッション取得エラー:', error);
+        return;
+      }
       currentCloudUser = data?.session?.user || null;
       syncAuthButtonUI();
       if (currentCloudUser) {
@@ -37,7 +44,6 @@ function initSupabaseCloud() {
   }
 }
 
-// ユーザー名から内部メール形式を生成（IDとパスワードだけで簡単に登録・ログイン可能にする）
 function toInternalEmail(rawId) {
   const trimmed = String(rawId || '').trim();
   if (trimmed.includes('@')) return trimmed;
@@ -53,7 +59,6 @@ function getDisplayUserName(user) {
   return (user.email || '').split('@')[0];
 }
 
-// クラウドからセーブデータを読み込み＆ローカルと統合
 async function loadUserDataFromCloud(user) {
   if (!supabaseClient || !user) return;
   try {
@@ -113,7 +118,6 @@ async function loadUserDataFromCloud(user) {
   }
 }
 
-// クラウドへ最新データを保存
 async function saveUserDataToCloud() {
   if (!supabaseClient || !currentCloudUser) return;
   try {
@@ -124,7 +128,7 @@ async function saveUserDataToCloud() {
       ? loadRankingList()
       : [];
 
-    await supabaseClient.from('player_saves').upsert({
+    const { error } = await supabaseClient.from('player_saves').upsert({
       user_id: currentCloudUser.id,
       username: getDisplayUserName(currentCloudUser),
       records: rec,
@@ -132,12 +136,12 @@ async function saveUserDataToCloud() {
       is_lite_mode: Boolean(typeof isLiteMode !== 'undefined' && isLiteMode),
       updated_at: new Date().toISOString()
     });
+    if (error) console.error('クラウド保存エラー:', error);
   } catch (err) {
-    console.error('クラウド保存エラー:', err);
+    console.error('クラウド保存例外:', err);
   }
 }
 
-// ホーム画面UI＆ログイン・新規登録モーダル構築
 function injectCloudAuthUI() {
   const homeOverlay = document.getElementById('home-overlay');
   if (!homeOverlay || document.getElementById('cloudAuthBtn')) return;
@@ -149,11 +153,11 @@ function injectCloudAuthUI() {
     position: 'absolute',
     top: '26px',
     left: '28px',
-    zIndex: '5',
+    zIndex: '10',
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    padding: '8px 16px',
+    padding: '9px 18px',
     fontSize: '12px',
     fontWeight: '900',
     letterSpacing: '0.6px',
@@ -168,7 +172,7 @@ function injectCloudAuthUI() {
   btn.addEventListener('click', async () => {
     btn.blur();
     if (!supabaseClient) {
-      alert('auth_cloud.js の SUPABASE_URL と SUPABASE_ANON_KEY を設定してください。');
+      alert('Supabaseの接続準備ができていません。index.htmlのCDN読み込みとAPIキーを確認してください。');
       return;
     }
     if (currentCloudUser) {
@@ -182,7 +186,6 @@ function injectCloudAuthUI() {
   });
   homeOverlay.appendChild(btn);
 
-  // アカウント登録・ログイン用モーダル
   const modal = document.createElement('div');
   modal.id = 'cloud-auth-modal';
   modal.className = 'hidden';
@@ -208,7 +211,7 @@ function injectCloudAuthUI() {
         <label style="font-size:11px;color:#94a3b8;font-weight:bold;">パスワード（6文字以上）
           <input id="auth-pass-input" type="password" placeholder="6文字以上のパスワード" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border-radius:8px;border:1px solid #475569;background:#090d16;color:#fff;font-size:13px;">
         </label>
-        <div id="auth-error-text" style="color:#fb7185;font-size:11.5px;min-height:16px;"></div>
+        <div id="auth-error-text" style="color:#fb7185;font-size:11.5px;min-height:16px;line-height:1.4;"></div>
         <button id="auth-login-submit" type="button" style="width:100%;padding:10px;font-weight:900;border-radius:10px;background:linear-gradient(90deg,#00d2ff,#00ffcc);color:#06101f;">ログイン</button>
         <button id="auth-signup-submit" type="button" style="width:100%;padding:10px;font-weight:900;border-radius:10px;background:#1e293b;color:#ffdd00;border:1.5px solid #ffdd00;">新規アカウント登録</button>
         <button id="auth-close-btn" type="button" style="width:100%;padding:8px;font-size:12px;background:#334155;color:#cbd5e1;border-radius:10px;margin-top:2px;">閉じる</button>
@@ -217,7 +220,6 @@ function injectCloudAuthUI() {
   `;
   document.body.appendChild(modal);
 
-  // モーダル入力中はゲームのキー操作をブロック
   modal.addEventListener('keydown', (e) => { e.stopPropagation(); }, true);
 
   document.getElementById('auth-close-btn').addEventListener('click', closeAuthModal);
@@ -237,7 +239,7 @@ function injectCloudAuthUI() {
       password: pass
     });
     if (error) {
-      errEl.textContent = 'ログイン失敗: IDまたはパスワードが違います。';
+      errEl.textContent = 'ログイン失敗: ' + error.message;
     } else {
       closeAuthModal();
     }
@@ -252,13 +254,15 @@ function injectCloudAuthUI() {
       errEl.textContent = 'IDと6文字以上のパスワードを入力してください。';
       return;
     }
-    const { error } = await supabaseClient.auth.signUp({
+    const { data, error } = await supabaseClient.auth.signUp({
       email: toInternalEmail(rawId),
       password: pass,
       options: { data: { username: rawId } }
     });
     if (error) {
       errEl.textContent = '登録エラー: ' + error.message;
+    } else if (!data.session) {
+      errEl.textContent = '登録は完了しましたが、Supabase側で「Confirm email」をOFFにする必要があります。';
     } else {
       closeAuthModal();
     }
@@ -270,6 +274,8 @@ function injectCloudAuthUI() {
 function openAuthModal() {
   const modal = document.getElementById('cloud-auth-modal');
   if (!modal) return;
+  const errEl = document.getElementById('auth-error-text');
+  if (errEl) errEl.textContent = '';
   modal.classList.remove('hidden');
   modal.style.display = 'flex';
 }
