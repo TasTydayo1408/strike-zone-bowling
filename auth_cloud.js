@@ -1,11 +1,11 @@
 // これは"auth_cloud.js"です（Supabase アカウント登録・ログイン＆クラウドセーブ連携）
 
-// ★Supabaseの Project Settings -> API にある Project URL と anon public キーを設定してください
 const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rCJJGiHHevnxtHM2MWZyAA_3P8uMz9t";
 
 var supabaseClient = null;
 var currentCloudUser = null;
+var authModalMode = 'login'; // 'login' または 'signup'
 
 function initSupabaseCloud() {
   if (typeof window.supabase === 'undefined') {
@@ -142,6 +142,52 @@ async function saveUserDataToCloud() {
   }
 }
 
+function setAuthModalMode(mode) {
+  authModalMode = mode === 'signup' ? 'signup' : 'login';
+  const titleEl = document.getElementById('auth-modal-title');
+  const descEl = document.getElementById('auth-modal-desc');
+  const submitBtn = document.getElementById('auth-main-submit');
+  const tabLogin = document.getElementById('auth-tab-login');
+  const tabSignup = document.getElementById('auth-tab-signup');
+  const errEl = document.getElementById('auth-error-text');
+
+  if (errEl) errEl.textContent = '';
+
+  if (authModalMode === 'signup') {
+    if (titleEl) titleEl.textContent = '新規アカウント登録';
+    if (descEl) descEl.textContent = '新しく使うユーザーIDとパスワードを決めて登録してください。';
+    if (submitBtn) {
+      submitBtn.textContent = 'この内容で新規登録する';
+      submitBtn.style.background = 'linear-gradient(90deg,#facc15,#f59e0b)';
+      submitBtn.style.color = '#06101f';
+    }
+    if (tabSignup) {
+      tabSignup.style.background = '#ffdd00';
+      tabSignup.style.color = '#06101f';
+    }
+    if (tabLogin) {
+      tabLogin.style.background = 'transparent';
+      tabLogin.style.color = '#94a3b8';
+    }
+  } else {
+    if (titleEl) titleEl.textContent = 'ログイン';
+    if (descEl) descEl.textContent = '登録済みのユーザーIDとパスワードを入力してください。';
+    if (submitBtn) {
+      submitBtn.textContent = 'ログインする';
+      submitBtn.style.background = 'linear-gradient(90deg,#00d2ff,#00ffcc)';
+      submitBtn.style.color = '#06101f';
+    }
+    if (tabLogin) {
+      tabLogin.style.background = '#00d2ff';
+      tabLogin.style.color = '#06101f';
+    }
+    if (tabSignup) {
+      tabSignup.style.background = 'transparent';
+      tabSignup.style.color = '#94a3b8';
+    }
+  }
+}
+
 function injectCloudAuthUI() {
   const homeOverlay = document.getElementById('home-overlay');
   if (!homeOverlay || document.getElementById('cloudAuthBtn')) return;
@@ -172,7 +218,7 @@ function injectCloudAuthUI() {
   btn.addEventListener('click', async () => {
     btn.blur();
     if (!supabaseClient) {
-      alert('Supabaseの接続準備ができていません。index.htmlのCDN読み込みとAPIキーを確認してください。');
+      alert('Supabaseの接続準備ができていません。index.htmlの読み込み設定を確認してください。');
       return;
     }
     if (currentCloudUser) {
@@ -181,7 +227,7 @@ function injectCloudAuthUI() {
         if (typeof showMessage === 'function') showMessage('LOGGED OUT', '', 1300);
       }
     } else {
-      openAuthModal();
+      openAuthModal('login');
     }
   });
   homeOverlay.appendChild(btn);
@@ -201,9 +247,15 @@ function injectCloudAuthUI() {
   });
 
   modal.innerHTML = `
-    <div style="width:90%;max-width:360px;background:linear-gradient(155deg,#1e293b,#0f172a);border:2px solid #00d2ff;border-radius:16px;padding:22px 24px;text-align:center;box-shadow:0 0 32px rgba(0,210,255,0.4);">
-      <div style="display:inline-block;font-size:10px;font-weight:900;letter-spacing:2px;color:#00ffcc;background:rgba(0,255,204,0.12);border:1px solid rgba(0,255,204,0.45);padding:3px 12px;border-radius:999px;margin-bottom:8px;">CLOUD ACCOUNT</div>
-      <h3 style="margin:0 0 14px 0;font-size:19px;color:#ffffff;">アカウント登録 / ログイン</h3>
+    <div style="width:90%;max-width:370px;background:linear-gradient(155deg,#1e293b,#0f172a);border:2px solid #00d2ff;border-radius:16px;padding:22px 24px;text-align:center;box-shadow:0 0 32px rgba(0,210,255,0.4);">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#090d16;padding:4px;border-radius:10px;border:1px solid #334155;margin-bottom:14px;">
+        <button id="auth-tab-login" type="button" style="padding:8px;font-size:12px;font-weight:900;border-radius:7px;">ログイン</button>
+        <button id="auth-tab-signup" type="button" style="padding:8px;font-size:12px;font-weight:900;border-radius:7px;">新規アカウント登録</button>
+      </div>
+
+      <h3 id="auth-modal-title" style="margin:0 0 6px 0;font-size:19px;color:#ffffff;">ログイン</h3>
+      <p id="auth-modal-desc" style="margin:0 0 14px 0;font-size:11.5px;color:#94a3b8;">登録済みのユーザーIDとパスワードを入力してください。</p>
+
       <div style="display:flex;flex-direction:column;gap:10px;text-align:left;">
         <label style="font-size:11px;color:#94a3b8;font-weight:bold;">ユーザーID（半角英数字 または メール）
           <input id="auth-user-input" type="text" placeholder="例: player123" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border-radius:8px;border:1px solid #475569;background:#090d16;color:#fff;font-size:13px;">
@@ -212,8 +264,7 @@ function injectCloudAuthUI() {
           <input id="auth-pass-input" type="password" placeholder="6文字以上のパスワード" style="width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border-radius:8px;border:1px solid #475569;background:#090d16;color:#fff;font-size:13px;">
         </label>
         <div id="auth-error-text" style="color:#fb7185;font-size:11.5px;min-height:16px;line-height:1.4;"></div>
-        <button id="auth-login-submit" type="button" style="width:100%;padding:10px;font-weight:900;border-radius:10px;background:linear-gradient(90deg,#00d2ff,#00ffcc);color:#06101f;">ログイン</button>
-        <button id="auth-signup-submit" type="button" style="width:100%;padding:10px;font-weight:900;border-radius:10px;background:#1e293b;color:#ffdd00;border:1.5px solid #ffdd00;">新規アカウント登録</button>
+        <button id="auth-main-submit" type="button" style="width:100%;padding:11px;font-size:13.5px;font-weight:900;border-radius:10px;">ログインする</button>
         <button id="auth-close-btn" type="button" style="width:100%;padding:8px;font-size:12px;background:#334155;color:#cbd5e1;border-radius:10px;margin-top:2px;">閉じる</button>
       </div>
     </div>
@@ -222,60 +273,56 @@ function injectCloudAuthUI() {
 
   modal.addEventListener('keydown', (e) => { e.stopPropagation(); }, true);
 
+  document.getElementById('auth-tab-login').addEventListener('click', () => setAuthModalMode('login'));
+  document.getElementById('auth-tab-signup').addEventListener('click', () => setAuthModalMode('signup'));
   document.getElementById('auth-close-btn').addEventListener('click', closeAuthModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeAuthModal(); });
 
-  document.getElementById('auth-login-submit').addEventListener('click', async () => {
+  document.getElementById('auth-main-submit').addEventListener('click', async () => {
     const rawId = document.getElementById('auth-user-input').value.trim();
     const pass = document.getElementById('auth-pass-input').value;
     const errEl = document.getElementById('auth-error-text');
     errEl.textContent = '';
+
     if (!rawId || pass.length < 6) {
-      errEl.textContent = 'IDと6文字以上のパスワードを入力してください。';
+      errEl.textContent = 'ユーザーIDと6文字以上のパスワードを入力してください。';
       return;
     }
-    const { error } = await supabaseClient.auth.signInWithPassword({
-      email: toInternalEmail(rawId),
-      password: pass
-    });
-    if (error) {
-      errEl.textContent = 'ログイン失敗: ' + error.message;
+
+    if (authModalMode === 'signup') {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: toInternalEmail(rawId),
+        password: pass,
+        options: { data: { username: rawId } }
+      });
+      if (error) {
+        errEl.textContent = '登録エラー: ' + error.message;
+      } else if (!data.session) {
+        errEl.textContent = '登録は完了しましたが、Supabase側で「Confirm email」をOFFにする必要があります。';
+      } else {
+        closeAuthModal();
+      }
     } else {
-      closeAuthModal();
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: toInternalEmail(rawId),
+        password: pass
+      });
+      if (error) {
+        errEl.textContent = 'ログイン失敗: IDまたはパスワードが違います。';
+      } else {
+        closeAuthModal();
+      }
     }
   });
 
-  document.getElementById('auth-signup-submit').addEventListener('click', async () => {
-    const rawId = document.getElementById('auth-user-input').value.trim();
-    const pass = document.getElementById('auth-pass-input').value;
-    const errEl = document.getElementById('auth-error-text');
-    errEl.textContent = '';
-    if (!rawId || pass.length < 6) {
-      errEl.textContent = 'IDと6文字以上のパスワードを入力してください。';
-      return;
-    }
-    const { data, error } = await supabaseClient.auth.signUp({
-      email: toInternalEmail(rawId),
-      password: pass,
-      options: { data: { username: rawId } }
-    });
-    if (error) {
-      errEl.textContent = '登録エラー: ' + error.message;
-    } else if (!data.session) {
-      errEl.textContent = '登録は完了しましたが、Supabase側で「Confirm email」をOFFにする必要があります。';
-    } else {
-      closeAuthModal();
-    }
-  });
-
+  setAuthModalMode('login');
   syncAuthButtonUI();
 }
 
-function openAuthModal() {
+function openAuthModal(defaultMode = 'login') {
   const modal = document.getElementById('cloud-auth-modal');
   if (!modal) return;
-  const errEl = document.getElementById('auth-error-text');
-  if (errEl) errEl.textContent = '';
+  setAuthModalMode(defaultMode);
   modal.classList.remove('hidden');
   modal.style.display = 'flex';
 }
@@ -296,7 +343,7 @@ function syncAuthButtonUI() {
     btn.style.borderColor = '#10b981';
     btn.style.background = 'rgba(6, 78, 59, 0.90)';
   } else {
-    btn.innerHTML = `<span style="color:#ffdd00;">👤</span> アカウント登録 / ログイン`;
+    btn.innerHTML = `<span style="color:#ffdd00;">👤</span> ログイン / 新規登録`;
     btn.style.borderColor = '#38bdf8';
     btn.style.background = 'rgba(15, 23, 42, 0.90)';
   }
